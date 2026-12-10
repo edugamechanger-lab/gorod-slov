@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1226">
+<title>Город Слов — новогодний адвент по русскому языку</title>
+<meta name="claude:search" content="Новогодняя браузерная игра-адвент для подготовки к ОГЭ и ЕГЭ по русскому языку. Новый год не наступил: игрок открывает здания зимнего города, решает задания в формате экзамена и вешает полученные игрушки на ёлку; помощник — лисёнок Запятушка. Тёмный сказочный стиль с золотыми акцентами, как в мобильных играх.">
+<meta name="description" content="Новый год не наступил, и спасти его могут только ученики: решай задания ОГЭ и ЕГЭ по русскому и наряжай ёлку Города Слов.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Город Слов — новогодний адвент по русскому языку">
+<meta property="og:description" content="Новый год не наступил! Реши задания ОГЭ или ЕГЭ, получи игрушки и нарядь ёлку Города Слов вместе с лисёнком Запятушкой.">
+<meta property="og:image" content="https://edugamechanger-lab.github.io/gorod-slov/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://edugamechanger-lab.github.io/gorod-slov/">
+<meta name="twitter:image" content="https://edugamechanger-lab.github.io/gorod-slov/assets/og.jpg">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2714%27 fill=%27%23e8c36a%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<!-- ГЛАВНЫЙ ЭКРАН -->
+<div id="home" class="page">
+  <header class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">Новогодний адвент по русскому языку</p>
+      <h1><span class="spark">✦</span> Город Слов <span class="spark">✦</span></h1>
+      <p class="tagline">Дело о ненаступившем Новом годе</p>
+      <p class="story">Хранитель слов потерял слова, и куранты на вокзале замолчали: <b>Новый год не может наступить</b>. Исправить это могут только ученики. Решай задания, получай ёлочные игрушки и наряжай ёлку Города Слов.</p>
+    </div>
+    <div class="hero-actions">
+      <span class="chip" id="date-chip"></span>
+      <button class="btn btn-ghost" id="btn-save" type="button">Сохранить прогресс</button>
+      <button class="btn btn-ghost btn-icon" id="btn-sound" type="button" aria-label="Звук" title="Звук">♪</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="col-main">
+      <div class="card map-card">
+        <div class="map-viewport" id="map-viewport">
+          <div class="map-canvas" id="map-canvas">
+            <img id="map-img" src="assets/map.jpg" alt="Карта зимнего Города Слов" draggable="false">
+            <div id="markers"></div>
+          </div>
+          <div class="map-tools">
+            <button type="button" id="zoom-in" aria-label="Приблизить">+</button>
+            <button type="button" id="zoom-out" aria-label="Отдалить">−</button>
+          </div>
+          <div class="map-tip" id="map-tip"></div>
+        </div>
+        <div class="map-caption"><span>Выбери открывшееся здание на карте или день в календаре, чтобы вернуть слова и получить игрушку</span><span class="exam-tag" id="exam-tag">ОГЭ</span></div>
+      </div>
+
+      <div class="card cal-card">
+        <h2 class="h2">Декабрь в Городе Слов</h2>
+        <div class="cal-grid" id="cal-grid"></div>
+        <p class="cal-note" id="cal-note"></p>
+      </div>
+    </section>
+
+    <aside class="col-side">
+      <div class="card side-card">
+        <p class="label">Выбери экзамен</p>
+        <div class="exam-switch" id="exam-switch">
+          <button type="button" class="exam-btn is-on" data-exam="oge">ОГЭ · 9 класс</button>
+          <button type="button" class="exam-btn" data-exam="ege">ЕГЭ · 11 класс</button>
+        </div>
+        <p class="muted" id="exam-desc">Одна история, свои задания и отдельный прогресс для каждого экзамена.</p>
+
+        <h2 class="h2 mt">Наряжаем ёлку Города Слов</h2>
+        <div class="progress-row"><span>Игрушек на ёлке</span><b id="prog-num">0 / 24</b></div>
+        <div class="bar"><i id="prog-bar"></i></div>
+
+        <div class="tree" id="tree">
+          <img class="tree-img" id="tree-img" src="assets/tree.png" alt="Ёлка Города Слов">
+          <div class="tree-slots" id="tree-slots"></div>
+        </div>
+        <p class="tree-cap" id="tree-cap"></p>
+
+        <div class="helper-card">
+          <div class="helper-photo"><img src="assets/zapyatushka.png" alt="Лисёнок Запятушка"></div>
+          <div class="helper-say"><b>Запятушка</b><p id="helper-say"></p></div>
+        </div>
+
+        <button class="btn btn-gold wide" id="btn-collection" type="button">Коллекция игрушек</button>
+        <p class="note">Новые здания открываются по одному в день по московскому времени. Прогресс хранится в этом браузере; чтобы перенести его на другое устройство, нажми «Сохранить прогресс».</p>
+      </div>
+    </aside>
+  </div>
+  <footer class="foot">Город Слов · задания собраны по открытому банку ФИПИ</footer>
+</div>
+
+<!-- ЭКРАН ДНЯ -->
+<div id="day" class="page" hidden>
+  <div class="day-bg" id="day-bg"></div>
+  <div class="day-shade"></div>
+  <button class="btn btn-ghost day-back" id="day-back" type="button">← На карту</button>
+  <div class="day-fox" id="day-fox"><div class="bubble" id="day-bubble"></div><img src="assets/zapyatushka.png" alt=""></div>
+  <section class="day-card" id="day-card" aria-live="polite"></section>
+</div>
+
+<!-- КОЛЛЕКЦИЯ -->
+<div id="coll" class="page" hidden>
+  <div class="coll-inner">
+    <button class="btn btn-ghost" id="coll-back" type="button">← На карту</button>
+    <h2 class="h2 big">Коллекция игрушек</h2>
+    <p class="muted">Каждый пройденный день — новая игрушка на ёлку Города Слов.</p>
+    <div class="coll-grid" id="coll-grid"></div>
+  </div>
+</div>
+
+<!-- МОДАЛКИ -->
+<div class="modal" id="modal" hidden><div class="modal-box" id="modal-box"></div></div>
+
+<script src="data/config.js"></script>
+<script src="data/markers.js"></script>
+<script src="data/day01.js"></script><script src="data/day02.js"></script><script src="data/day03.js"></script><script src="data/day04.js"></script><script src="data/day05.js"></script><script src="data/day06.js"></script><script src="data/day07.js"></script><script src="data/day08.js"></script><script src="data/day09.js"></script><script src="data/day10.js"></script><script src="data/day11.js"></script><script src="data/day12.js"></script><script src="data/day13.js"></script><script src="data/day14.js"></script><script src="data/day15.js"></script><script src="data/day16.js"></script><script src="data/day17.js"></script>
+<script src="data/day18.js"></script>
+<script src="data/day19.js"></script>
+<script src="data/day20.js"></script>
+<script src="data/day21.js"></script>
+<script src="data/day22.js"></script>
+<script src="data/day23.js"></script>
+<script src="data/day24.js"></script>
+<script src="data/ege01.js"></script><script src="data/ege02.js"></script><script src="data/ege03.js"></script><script src="data/ege04.js"></script><script src="data/ege05.js"></script><script src="data/ege06.js"></script><script src="data/ege07.js"></script><script src="data/ege08.js"></script>
+<script src="js/check.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
